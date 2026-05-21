@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-nunito: 'Nunito', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #030712;
+  color: #f9fafb;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111827;
+}
+::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #58CC02;
+}
+
+/* Selection */
+::selection {
+  background: rgba(88, 204, 2, 0.3);
+  color: #f9fafb;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-duo-green hover:bg-duo-green-dark text-white font-bold py-3 px-6 rounded-2xl transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-2xl border border-gray-700 transition-all duration-200 active:scale-95;
+  }
+
+  .card {
+    @apply bg-gray-900 border border-gray-800 rounded-3xl p-6;
+  }
+
+  .label {
+    @apply text-sm font-bold text-gray-400 uppercase tracking-wider mb-2 block;
+  }
+
+  .select-field {
+    @apply w-full bg-gray-800 border border-gray-700 text-white rounded-2xl px-4 py-3 focus:outline-none focus:border-duo-green transition-colors;
+  }
+
+  .input-field {
+    @apply w-full bg-gray-800 border border-gray-700 text-white rounded-2xl px-4 py-3 focus:outline-none focus:border-duo-green transition-colors placeholder-gray-500;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full;
+  }
+
+  .badge-green {
+    @apply badge bg-duo-green/20 text-duo-green;
+  }
+
+  .badge-blue {
+    @apply badge bg-blue-500/20 text-blue-400;
+  }
+
+  .badge-yellow {
+    @apply badge bg-duo-yellow/20 text-duo-yellow;
+  }
+
+  .badge-red {
+    @apply badge bg-duo-red/20 text-duo-red;
+  }
+}
