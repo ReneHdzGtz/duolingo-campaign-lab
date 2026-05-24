@@ -104,14 +104,15 @@ const DEMO_CAMPAIGN: CampaignResponse = {
 }
 
 export async function POST(req: NextRequest) {
-  try {
-    // Rate limiting: 3 requests per hour per IP
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-               req.headers.get('x-real-ip') ||
-               req.ip ||
-               'unknown'
+  // Rate limiting: 3 requests per hour per IP
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+             req.headers.get('x-real-ip') ||
+             req.ip ||
+             'unknown'
 
-    const rateLimitResult = checkRateLimit(ip, 3)
+  const rateLimitResult = checkRateLimit(ip, 3)
+
+  try {
 
     if (!rateLimitResult.success) {
       return NextResponse.json(
