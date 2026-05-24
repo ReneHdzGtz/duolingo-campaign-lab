@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import type { CampaignInput, CampaignResponse } from '@/lib/types'
+import { checkRateLimit } from '@/lib/rateLimit'
 
 const SYSTEM_PROMPT = `You are Duolingo's Campaign Ideation AI for LATAM social media. You generate viral, authentic campaign ideas that align with Duolingo's irreverent brand voice and strategic framework.
 
@@ -104,11 +105,42 @@ const DEMO_CAMPAIGN: CampaignResponse = {
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limiting: 3 requests per hour per IP
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
+               req.headers.get('x-real-ip') ||
+               req.ip ||
+               'unknown'
+
+    const rateLimitResult = checkRateLimit(ip, 3)
+
+    if (!rateLimitResult.success) {
+      return NextResponse.json(
+        {
+          error: 'Rate limit exceeded',
+          message: rateLimitResult.message,
+          retryAfter: rateLimitResult.retryAfter,
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimitResult.retryAfter),
+            'X-RateLimit-Limit': '3',
+            'X-RateLimit-Remaining': '0',
+          },
+        }
+      )
+    }
+
     const body: CampaignInput = await req.json()
     const { markets, platform, contentType, culturalMoment, tone } = body
 
     if (!process.env.ANTHROPIC_API_KEY) {
-      return NextResponse.json(DEMO_CAMPAIGN)
+      return NextResponse.json(DEMO_CAMPAIGN, {
+        headers: {
+          'X-RateLimit-Limit': '3',
+          'X-RateLimit-Remaining': String(rateLimitResult.remaining),
+        },
+      })
     }
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
@@ -142,10 +174,20 @@ Remember: Be genuinely irreverent, locally specific, and make Duo feel like a re
     const campaign = JSON.parse(jsonText)
     const response: CampaignResponse = { campaign, isDemo: false }
 
-    return NextResponse.json(response)
+    return NextResponse.json(response, {
+      headers: {
+        'X-RateLimit-Limit': '3',
+        'X-RateLimit-Remaining': String(rateLimitResult.remaining),
+      },
+    })
   } catch (error) {
     console.error('Campaign generation error:', error)
     // Return demo on any error so the app is always usable
-    return NextResponse.json(DEMO_CAMPAIGN)
+    return NextResponse.json(DEMO_CAMPAIGN, {
+      headers: {
+        'X-RateLimit-Limit': '3',
+        'X-RateLimit-Remaining': String(rateLimitResult.remaining),
+      },
+    })
   }
 }
